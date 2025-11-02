@@ -1,0 +1,10 @@
+CREATE DATABASE demoapp;
+CREATE USER 'demouser'@'%' IDENTIFIED BY 'DemoPass123!';
+GRANT ALL PRIVILEGES ON demoapp.* TO 'demouser'@'%';
+FLUSH PRIVILEGES;
+USE demoapp;
+CREATE TABLE users (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(50),
+ email VARCHAR(50)
+);

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>Demo Multi-tier App</title>
+	<style>
+		body { font-family: Arial, sans-serif; margin: 20px; }
+		input { margin: 5px; padding: 5px; }
+		button { padding: 5px 10px; margin-right: 5px; }
+		ul { list-style-type: none; padding-left: 0; }
+		li { margin: 5px 0; }
+	</style>
+</head>
+<body>
+	<h1>Users List - Deploying Flask Web App using Ansible!! </h1>
+	<ul id="userList"></ul>
+
+	<form id="userForm">
+		<input type="text" id="name" placeholder="Name" required>
+		<input type="email" id="email" placeholder="Email" required>
+		<button type="button" id="addBtn">Add User</button>
+		<button type="button" id="showBtn">Show Users</button>
+	</form>
+	
+	<p id="status" style="color: green;"></p>
+	<p id="error" style="color: red;"></p>
+	<script>
+	// Backend API endpoint (nginx.conf will reverse proxy /api -> backend:5000)
+		const apiUrl = '/api/users';
+	// Fetch and display users
+		async function loadUsers() {
+			try {
+				const res = await fetch(apiUrl);
+				const users = await res.json();
+				const ul = document.getElementById('userList');
+				ul.innerHTML = '';
+				if (!Array.isArray(users) || users.length === 0) {
+					ul.innerHTML = '<li>No users found</li>';
+					return;
+				}
+				users.forEach(user => {
+					const li = document.createElement('li');
+					li.textContent = `${user[1]} (${user[2]})`; // tuple: [id, name, email]
+					ul.appendChild(li);
+				});
+			} catch (err) {
+				document.getElementById('error').textContent = 'Error loading users: ' + err;
+			}			
+		}
+		// Add new user
+		async function addUser() {
+			const name = document.getElementById('name').value.trim();
+			const email = document.getElementById('email').value.trim();
+			if (!name || !email) return;
+			document.getElementById('status').textContent = '';
+			document.getElementById('error').textContent = '';
+			try {
+				const res = await fetch(apiUrl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ name, email })
+				});
+				const result = await res.json();
+				if (result.status === 'success') {
+					document.getElementById('status').textContent = 'User added successfully!';
+					document.getElementById('userForm').reset();
+				} else {
+					document.getElementById('error').textContent = 'Error: ' + (result.message || 'Unknown error');
+				}
+			} catch (err) {
+				document.getElementById('error').textContent = 'Error sending request: ' + err;
+			}			
+		}
+		// Event listeners
+		document.getElementById('addBtn').addEventListener('click', addUser);
+		document.getElementById('showBtn').addEventListener('click', loadUsers);
+	</script>
+</body>
+</html>
